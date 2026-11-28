@@ -21,9 +21,12 @@
     return [...new Set(parts)].join(' ');
   }
   function domains(value) {
+    const error = 'Kapsama geçerli alan adları girin: example.com, docs.example.com';
     return [...new Set(value.split(/[\s,]+/).filter(Boolean).map(v => {
-      const url = new URL(v.includes('://') ? v : `https://${v}`);
-      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port || !/^[a-z0-9.-]+$/i.test(url.hostname) || url.hostname.length > 253 || !url.hostname.replace(/\.$/, '').split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))) throw Error('Kapsama geçerli alan adları girin: example.com, docs.example.com');
+      let url;
+      try { url = new URL(v.includes('://') ? v : `https://${v}`); }
+      catch { throw Error(error); }
+      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port || !/^[a-z0-9.-]+$/i.test(url.hostname) || url.hostname.length > 253 || !url.hostname.replace(/\.$/, '').split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))) throw Error(error);
       return url.hostname.toLowerCase().replace(/\.$/, '');
     }))];
   }

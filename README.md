@@ -1,119 +1,118 @@
 # DorkCraft
 
-Kapsamlı arama sorguları oluşturmak, şablonları düzenlemek ve sorgu koleksiyonlarını yönetmek için tarayıcı tabanlı bir çalışma alanı. Saf HTML, CSS ve JavaScript kullanır; derleme, sunucu uygulaması veya API anahtarı gerektirmez. Orijinal koyu tema, yeşil/turuncu palet ve panel düzeni korunmuştur.
+[Türkçe README](docs/README.tr.md)
 
+<<<<<<< HEAD
 > **⚠️ Sorumluluk Reddi:** Bu araç sadece yasal araştırmalar ve eğitim amacıyla sunulmaktadır. Yapılan sorgulardan ve elde edilen sonuçların kullanımından doğabilecek tüm sorumluluk kullanıcıya ait olup, geliştiriciler hiçbir koşulda sorumlu tutulamaz.
 
 
 ## Çalıştırma
+=======
+DorkCraft is a browser workspace for building search queries, reviewing templates, and organizing a local query collection. Open it in a browser, choose a search engine, and use the builder or write your query directly. The app uses HTML, CSS, and JavaScript and runs without a build step or API key.
+>>>>>>> 32b0b74 (add new lang)
 
-Proje dizininde:
+## Run locally
+
+From the project directory, start a local static-file server.
 
 ```bash
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Tarayıcıda [http://localhost:8765](http://localhost:8765) adresini açın. Python yalnızca yerel dosyaları sunar. `index.html` doğrudan da açılabilir; ancak pano ve yerel depolama davranışı tarayıcıya göre değişebileceği için localhost önerilir.
+Open [DorkCraft on localhost](http://localhost:8765). You can also open `index.html` directly. Localhost provides more consistent clipboard and storage behavior across browsers.
 
-## Özellikler
+Choose **Türkçe** or **English** from the language selector at the top. The browser remembers your choice. Switching languages keeps your drafts, saved names, and queries intact.
 
-- **Builder:** Operatör ekleme/silme, etkinleştirme, hariç tutma, tam eşleşme, OR grupları, kelime dışlama ve tarih aralığı. Çok kelimeli değerler otomatik tırnaklanır; birebir aynı parçalar tekilleştirilir.
-- **Custom:** Manuel sorgu düzenleme, anlık çıktı ve Builder sorgusunu aktarabilme. Her iki düzenleyici kendi içeriğini korur.
-- **Kapsam:** Virgül veya boşlukla ayrılmış alan adları. Girilen HTTP/HTTPS adreslerinden alan adı alınır; birden fazla alan OR grubuna dönüştürülür.
-- **Arama motorları:** Google, Bing ve DuckDuckGo için yeni sekmede arama veya arama bağlantısını kopyalama.
-- **Sorgu denetimi:** Dengesiz tırnak/parantez, boş operatör, hatalı OR kullanımı, geçersiz/ters tarih aralığı, eski operatörler ve uzun sorgular için açıklama.
-- **Şablonlar:** Ad, sorgu ve kategori üzerinden arama; kategori filtresi; kopyalama, düzenleme, arama ve kaydetme.
-- **Kayıtlar:** Adlandırılmış yerel koleksiyon, sorguya göre tekrar önleme, arama, tekrar açma ve silme. En fazla 500 kayıt.
-- **Geçmiş:** Son 50 farklı sorgu; geçmişi kapatma, temizleme ve koleksiyona kaydetme.
-- **JSON aktarımı:** Koleksiyonu dışa aktarma ve mevcut kayıtlarla birleştirerek içe aktarma. Dosya bütünü doğrulanmadan koleksiyon değiştirilmez.
-- **Kullanım:** Mobil düzen, klavye odağı, ekran okuyucu etiketleri, azaltılmış hareket tercihi ve pano erişimi olmadığında yedek kopyalama yöntemi.
+## Workspace
 
-## Kullanım örneği
+| Area | What you can do |
+| --- | --- |
+| Builder | Add, remove, enable, or exclude operators. Combine keywords, exact phrases, OR terms, exclusions, and dates. The builder quotes phrases and removes duplicate clauses. |
+| Custom | Edit the search query directly or import the current Builder query. Each editor keeps its own draft. |
+| Search scope | Enter domains separated by commas or spaces. The app extracts hostnames from HTTP and HTTPS URLs and combines multiple domains with OR. |
+| Templates | Find templates by name, category, or query. Open a template for editing, save it, copy it, or search with it. |
+| Library | Name, find, reopen, and delete up to 500 saved queries. Import records from JSON and export the collection. |
+| History | Keep the last 50 distinct searches in the browser, save them to the collection, or clear them. |
+| Reference | Look up search operators and use the inline checker to spot syntax problems or invalid dates. |
 
-1. Kapsam alanına `example.com, docs.example.com` yazın.
-2. Builder'da `filetype:` operatörünü seçip `pdf` girin.
-3. Tam eşleşmeye `annual report`, hariç tutulacak terimlere `draft, old version` yazın.
-4. İsterseniz tarih aralığı ekleyin.
-5. Çıktıyı inceleyin, adlandırıp kaydedin veya seçilen motorda arayın.
+The search button opens Google, Bing, or DuckDuckGo in a new tab. You can also copy the query or its search URL.
 
-Örnek çıktı:
+## Example
+
+1. Enter `example.com, docs.example.com` in the scope field.
+2. Add a `filetype:` operator with `pdf` as its value.
+3. Enter `annual report` as the exact phrase and `draft, old version` as the excluded terms.
+4. Review the query, then save it or open it in your selected search engine.
 
 ```text
 (site:example.com OR site:docs.example.com) (filetype:pdf "annual report" -draft -"old version")
 ```
 
-Kapsam, Builder ve Custom çıktılarına ve şablon eylemlerine uygulanır. Şablon kartında temel sorgu gösterilir; **düzenle** ile kapsam uygulanmış son çıktıyı görebilirsiniz. Kayıtlar ve geçmiş, arandıkları/kaydedildikleri tam sorguyu saklar. Bunları tekrar açmak kapsam alanını temizler; böylece aynı kapsam iki kez eklenmez. Mevcut sorgudaki `site:` ifadeleri otomatik kaldırılmaz; kapsamla çelişiyorsa elle düzenleyin.
+Scope applies to Builder and Custom output and to actions on templates. Opening a saved query or history item clears the scope field because the record already contains the query as saved or searched. For queries that already contain `site:` clauses, check that those clauses agree with the current scope.
 
-**Temizle** yalnızca açık düzenleyiciyi sıfırlar. Kapsam, diğer düzenleyici ve koleksiyon korunur. Geçmişi kapatmak mevcut geçmişi silmez; bunun için **Geçmişi temizle** düğmesini kullanın.
+**Clear** resets the active editor. Use **Clear history** to delete saved search history.
 
-Kısayollar Builder ve Custom sekmelerinde çalışır:
-
-| Kısayol | İşlem |
+| Shortcut | Action |
 | --- | --- |
-| Ctrl / Cmd + Enter | Sorguyu seçilen motorda aç |
-| Ctrl / Cmd + Shift + S | Sorguyu kaydet |
+| Ctrl / Cmd + Enter | Open the current query in the selected search engine |
+| Ctrl / Cmd + Shift + S | Save the current query |
 
-## JSON biçimi
+The shortcuts work in Builder and Custom.
+
+## JSON collection format
 
 ```json
 {
   "version": 1,
   "records": [
     {
-      "name": "Yıllık raporlar",
+      "name": "Annual reports",
       "query": "site:example.com filetype:pdf \"annual report\""
     }
   ]
 }
 ```
 
-En fazla 2 MB dosya, 500 kayıt, kayıt başına 120 karakter ad ve 10.000 karakter sorgu kabul edilir. Aynı sorgular atlanır. Geçersiz dosyada mevcut koleksiyon korunur. Dışa aktarma yalnızca kaydedilmiş koleksiyonu içerir; taslakları ve geçmişi içermez.
+Imports accept a 2 MB file, up to 500 records, names of up to 120 characters, and queries of up to 10,000 characters. DorkCraft validates the whole file before merging it into the collection and skips duplicate queries. The export contains the saved collection.
 
-## Veri ve sınırlar
+## Data and search behavior
 
-Uygulama sonuç kazımaz, hedeflere istek göndermez, bağlantıları taramaz ve aramaları kendiliğinden çalıştırmaz. Arama düğmesi sorguyu seçilen arama motoruna gönderir. Araç, kamuya açık kaynak araştırması ve yetkili olduğunuz alanların indeks görünürlüğünü incelemek için kullanılabilir.
+DorkCraft stores drafts, scope, language, the selected engine, saved queries, and enabled history in browser `localStorage` under `dorkcraft.workspace.v1`. For a portable copy of the saved collection, export it to JSON. If browser storage is blocked, the workspace can still run in memory for the session.
 
-Taslaklar, kapsam, motor seçimi, koleksiyon ve açık olduğunda geçmiş, `dorkcraft.workspace.v1` anahtarıyla tarayıcının `localStorage` alanında saklanır. Sunucuya veya hesaba eşitlenmez. Tarayıcı verilerini silmek bunları kaldırır; kalıcı yedek için JSON dışa aktarın. Yerel depolama engellenirse uygulama bellekte çalışmayı sürdürür ve uyarı gösterir. Kayıtlar şifrelenmez; hassas değerleri sorgulara yazmayın.
+Searches are sent to the chosen engine when you open a search. DorkCraft uses Google Fonts, with fallback fonts available when the service is unreachable. Use the workspace for public-source research and for checking search visibility on domains you are authorized to review.
 
-Yazı tipleri Google Fonts üzerinden yüklenir; bağlantı yoksa sistem yazı tipi kullanılır. Bunun ve kullanıcı tarafından başlatılan aramaların dışında uygulamanın harici servis bağımlılığı yoktur.
+Operator support varies by search engine. The reference follows Google's terminology. Syntax findings help you edit a query, while an invalid domain scope disables search, copying, and saving. Enter dates as `YYYY-MM-DD`. [Google search guide](https://support.google.com/websearch/answer/2466433?hl=en)
 
-Operatör desteği arama motoruna göre değişebilir; referans Google odaklıdır. Denetleyici bir sorgu ayrıştırıcısı veya arama motoru doğrulayıcısı değildir. Uyarılar düzenlemeye yardımcı olur, sözdizimi uyarıları aramayı engellemez. Geçersiz kapsam ise arama/kopyalama/kaydetmeyi engeller. Tarihler için `YYYY-AA-GG` kullanın. Arama sonuçları, indeks kapsamı ve sonuçların güncelliği garanti edilmez. Temel operatörler için [Google'ın arama daraltma rehberine](https://support.google.com/websearch/answer/2466433?hl=tr) bakın.
+## Project files
 
-## Dosya düzeni
+| File | Purpose |
+| --- | --- |
+| `index.html` and `style.css` | Accessible interface and responsive layout |
+| `catalog.js` | Operator reference and templates |
+| `core.js` | Query building, scope, checks, and record validation |
+| `app.js` | Workspace interactions and browser storage |
+| `i18n.js` | English interface messages |
+| `tests/core.test.js` and `tests/browser.cjs` | Logic and browser tests |
 
-```text
-index.html             Arayüz ve erişilebilir form yapısı
-style.css              Tema ve duyarlı düzen
-catalog.js             Operatör referansı ve şablonlar
-core.js                Sorgu oluşturma, kapsam, denetim, aktarım doğrulaması
-app.js                 Arayüz olayları ve yerel kayıt yönetimi
-tests/core.test.js     Bağımlılıksız mantık testleri
-tests/browser.cjs      Gerçek tarayıcı senaryoları
-```
+## Tests
 
-Yeni şablon eklemek için `catalog.js` içindeki `TEMPLATES` listesine ilgili kategori altında `{ name, dork }` kaydı ekleyin. Arayüz, sorgu ve kayıt içeriklerini HTML olarak çalıştırmaz; metin olarak görüntüler.
-
-## Testler
-
-Node.js 18 veya üzeriyle, ek paket kurmadan:
+With Node.js 18 or later, run the core tests from the project directory.
 
 ```bash
 node --test tests/core.test.js
 ```
 
-Tarayıcı testleri için isteğe bağlı Playwright kurulumu:
+For browser tests, install Playwright and its Chromium runtime.
 
 ```bash
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 ```
 
-Yerel HTTP sunucusu açıkken ikinci terminalde:
+Keep the local HTTP server running and start the browser test in another terminal.
 
 ```bash
 node tests/browser.cjs
 ```
 
-Farklı sunucu için `APP_URL`, mevcut Playwright kurulumu için `PLAYWRIGHT_MODULE`, Chromium yolu için `CHROMIUM_PATH`, ekran görüntüleri için mevcut bir klasör belirten `SCREENSHOT_DIR` ortam değişkenleri kullanılabilir.
-
-Testler sorgu oluşturmayı, kapsamı, tarih/sözdizimi denetimini, yenileme sonrası kalıcılığı, manuel sekme eylemlerini, kayıt/geçmiş akışını, atomik JSON aktarımını, HTML içeriklerinin metin olarak gösterilmesini, mobil taşmayı ve depolamasız çalışmayı kapsar. Tarayıcı testinde arama sekmesinin açılması taklit edilir; gerçek arama motorlarına sorgu gönderilmez.
+Set `APP_URL` to use a different local server, `PLAYWRIGHT_MODULE` or `CHROMIUM_PATH` to reuse an existing installation, or `SCREENSHOT_DIR` to capture desktop and mobile views in an existing directory. The browser suite checks language switching and persistence, workspace behavior, import validation, keyboard actions, and mobile layout. Search tabs are mocked during the tests.
