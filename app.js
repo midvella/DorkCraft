@@ -19,6 +19,24 @@ function t(message, values = {}) {
 function example(value) {
   return state.language === 'en' ? value.replace(/^örn:/, 'e.g.') : value;
 }
+function formatHistoryDate(date) {
+  return date.toLocaleString(state.language === 'tr' ? 'tr-TR' : 'en-US');
+}
+function historyLabel(record) {
+  if (record.timestamp !== undefined) return formatHistoryDate(new Date(record.timestamp));
+
+  // Older history stored a display label without a timestamp or time zone.
+  const parts = /^(?<day>\d{1,2})\.(?<month>\d{1,2})\.(?<year>\d{4})\s+(?<hour>\d{1,2}):(?<minute>\d{2}):(?<second>\d{2})$/.exec(record.name)?.groups ??
+    /^(?<month>\d{1,2})\/(?<day>\d{1,2})\/(?<year>\d{4}),?\s+(?<hour>0?[1-9]|1[0-2]):(?<minute>\d{2}):(?<second>\d{2})\s+(?<period>AM|PM)$/.exec(record.name)?.groups;
+  if (!parts) return record.name;
+
+  const [year, month, day, hour, minute, second] = ['year', 'month', 'day', 'hour', 'minute', 'second'].map(key => Number(parts[key]));
+  const hours = parts.period ? hour % 12 + (parts.period === 'PM' ? 12 : 0) : hour;
+  const date = new Date(year, month - 1, day, hours, minute, second);
+  const valid = date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day &&
+    date.getHours() === hours && date.getMinutes() === minute && date.getSeconds() === second;
+  return valid ? formatHistoryDate(date) : record.name;
+}
 function applyLanguage() {
   document.documentElement.lang = $('language').value = state.language;
   for (const [el, value] of staticText) el.textContent = t(value);
@@ -62,7 +80,12 @@ function restore() {
     if (['google', 'bing', 'duckduckgo'].includes(s.engine)) state.engine = s.engine;
     if (tabs.includes(s.tab)) state.tab = s.tab;
     state.saved = C.validateRecords(s.saved || []);
-    state.history = C.validateRecords(s.history || []).slice(0, 50);
+    const history = s.history || [];
+    state.history = C.validateRecords(history).slice(0, 50).map((record, index) => {
+      const { timestamp } = history[index];
+      if (Number.isFinite(timestamp) && !Number.isNaN(new Date(timestamp).getTime())) record.timestamp = timestamp;
+      return record;
+    });
     state.remember = s.remember !== false;
   } catch { notify('Kayıtlı çalışma alanı okunamadı; geçerli alanlarla devam ediliyor.'); }
 }
@@ -137,7 +160,9 @@ function openSearch(query) {
   if (query.length > 10000) { notify('Sorgu 10.000 karakter sınırını aşıyor. Sorguyu küçültün.'); return; }
   window.open(C.searchURL(query, state.engine), '_blank', 'noopener,noreferrer');
   if (state.remember) {
-    state.history = [{ name: new Date().toLocaleString(state.language === 'tr' ? 'tr-TR' : 'en-US'), query }, ...state.history.filter(r => r.query !== query)].slice(0, 50);
+    const now = new Date();
+    const record = { name: formatHistoryDate(now), query, timestamp: now.getTime() };
+    state.history = [record, ...state.history.filter(r => r.query !== query)].slice(0, 50);
     persist();
   }
 }
@@ -184,7 +209,8 @@ function renderLibrary() {
       const row = element('div', 'dork-item'); const actions = element('div', 'dork-actions');
       actions.append(button('aç', () => loadQuery(record.query, true)), button('kopyala', () => copy(record.query)), button('ara', () => { openSearch(record.query); renderLibrary(); }), button('sil', () => { state[key] = state[key].filter(r => r !== record); persist(); renderLibrary(); }));
       if (key === 'history') actions.append(button('kaydet', () => { save(record.query); renderLibrary(); }));
-      row.append(element('div', 'dork-name', record.name), element('div', 'dork-code', record.query), actions); $(target).append(row);
+      const name = key === 'history' ? historyLabel(record) : record.name;
+      row.append(element('div', 'dork-name', name), element('div', 'dork-code', record.query), actions); $(target).append(row);
     });
   }
 }

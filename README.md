@@ -2,14 +2,9 @@
 
 [Türkçe README](docs/README.tr.md)
 
-<<<<<<< HEAD
-> **⚠️ Sorumluluk Reddi:** Bu araç sadece yasal araştırmalar ve eğitim amacıyla sunulmaktadır. Yapılan sorgulardan ve elde edilen sonuçların kullanımından doğabilecek tüm sorumluluk kullanıcıya ait olup, geliştiriciler hiçbir koşulda sorumlu tutulamaz.
-
-
-## Çalıştırma
-=======
 DorkCraft is a browser workspace for building search queries, reviewing templates, and organizing a local query collection. Open it in a browser, choose a search engine, and use the builder or write your query directly. The app uses HTML, CSS, and JavaScript and runs without a build step or API key.
->>>>>>> 32b0b74 (add new lang)
+
+> **⚠️ Disclaimer:** This tool is provided for lawful research and educational purposes only. Users are responsible for their queries and how they use the results. The developers accept no liability.
 
 ## Run locally
 

@@ -26,6 +26,7 @@ const DorkEnglish = Object.freeze({
   'Anahtar kelimeler': 'Keywords',
   'genel arama terimleri': 'general search terms',
   'Tam eşleşme': 'Exact phrase',
+  'tam eşleşecek ifade': 'exact phrase',
   'Hariç tut (virgülle ayır)': 'Exclude (comma-separated)',
   'spam, eski sürüm': 'spam, old version',
   'VEYA terimleri (virgülle ayır)': 'OR terms (comma-separated)',
