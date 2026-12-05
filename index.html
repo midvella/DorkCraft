@@ -5,14 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" data-i18n-attr="content" content="DorkCraft: kapsam kontrollü arama sorgusu oluşturucu, şablon kütüphanesi ve yerel sorgu koleksiyonu.">
   <title data-i18n>DorkCraft — Arama sorgusu çalışma alanı</title>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="tools.css">
   <link rel="stylesheet" href="style.css">
   <script src="core.js" defer></script>
   <script src="catalog.js" defer></script>
   <script src="i18n.js" defer></script>
+  <script src="language.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
 <div class="wrap">
+  <nav class="tool-nav" data-i18n-attr="aria-label" aria-label="Araçlar">
+    <a href="index.html" aria-current="page">DorkCraft</a>
+    <a href="DorkScope/index.html">DorkScope</a>
+  </nav>
   <header class="header">
     <h1 class="logo">DORK<span>CRAFT</span></h1>
     <p class="subtitle" data-i18n>Arama sorgusu çalışma alanı</p>
@@ -34,7 +41,7 @@
       <div class="panel-title"><span data-i18n>Çalışma Kapsamı</span> <span class="badge" data-i18n>YEREL</span></div>
       <div class="kw-grid">
         <div><label class="field-label" for="scope" data-i18n>Alan adları (isteğe bağlı)</label><input class="input" id="scope" placeholder="example.com, docs.example.com" spellcheck="false"><p class="hint" data-i18n>Kapsam, oluşturulan ve şablondan açılan sorgulara uygulanır.</p></div>
-        <div><label class="field-label" for="engine" data-i18n>Arama motoru</label><select class="input" id="engine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option></select><p class="hint" data-i18n>Operatör desteği motora göre değişir. Sorgular otomatik çalıştırılmaz.</p></div>
+        <div><label class="field-label" for="engine" data-i18n>Arama motoru</label><select class="input" id="engine"></select><p class="hint" data-i18n>Operatör desteği motora göre değişir. Sorgular otomatik çalıştırılmaz.</p></div>
       </div>
     </section>
     <section id="tab-builder" class="tab-content active" data-i18n-attr="aria-label" aria-label="Sorgu oluşturucu">
@@ -64,7 +71,7 @@
       <div class="panel-title"><span data-i18n>Oluşturulan Dork</span> <span class="badge" id="queryStats">0 KARAKTER</span></div>
       <div class="output-box" id="outputBox" aria-live="polite"></div>
       <ul id="diagnostics" class="diagnostics" aria-live="polite"></ul>
-      <div class="action-bar"><button class="btn-primary" id="searchBtn">GOOGLE'DA ARA</button><button class="btn-secondary" id="copyBtn" data-i18n>KOPYALA</button><button class="btn-ghost" id="copyLinkBtn" data-i18n>ARAMA LİNKİ</button><button class="btn-ghost" id="editBtn" data-i18n>MANUELE AKTAR</button><button class="btn-ghost" id="clearBtn" data-i18n>TEMİZLE</button></div>
+      <div class="action-bar"><button class="btn-primary" id="searchBtn">GOOGLE İLE ARA</button><button class="btn-secondary" id="copyBtn" data-i18n>KOPYALA</button><button class="btn-ghost" id="copyLinkBtn" data-i18n>ARAMA LİNKİ</button><button class="btn-ghost" id="editBtn" data-i18n>MANUELE AKTAR</button><button class="btn-ghost" id="clearBtn" data-i18n>TEMİZLE</button></div>
       <div class="save-bar"><label class="sr-only" for="saveName" data-i18n>Kayıt adı</label><input id="saveName" class="input" maxlength="120" data-i18n-attr="placeholder" placeholder="Kayıt adı (isteğe bağlı)"><button id="saveBtn" class="btn-secondary" data-i18n>KAYDET</button></div>
     </section>
     <footer class="hint footer" data-i18n>DorkCraft / Sorgular ve kayıtlar bu tarayıcıda tutulur. Arama düğmesi seçilen motoru yeni sekmede açar.</footer>

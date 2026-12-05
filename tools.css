@@ -1,0 +1,36 @@
+.tool-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 24px;
+  padding: 4px;
+  border: 1px solid var(--tool-nav-border, #294058);
+  border-radius: 8px;
+  background: var(--tool-nav-background, #0d1520);
+  font: 500 13px/1.3 'JetBrains Mono', monospace;
+}
+
+.tool-nav a {
+  padding: 8px 12px;
+  border-radius: 5px;
+  color: var(--tool-nav-text, #b3c6da);
+  text-decoration: none;
+}
+
+.tool-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tool-nav a[aria-current="page"] {
+  background: var(--tool-nav-active-background, #00ff8818);
+  color: var(--tool-nav-accent, #00ff88);
+}
+
+.tool-nav a:focus-visible {
+  outline: 2px solid var(--tool-nav-accent, #00ff88);
+  outline-offset: 2px;
+}

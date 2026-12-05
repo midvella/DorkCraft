@@ -60,10 +60,26 @@
     if (query.length > 2000) issues.push('Sorgu çok uzun; daha küçük sorgulara ayırmayı düşünün.');
     return [...new Set(issues)];
   }
-  const engines = { google: 'https://www.google.com/search', bing: 'https://www.bing.com/search', duckduckgo: 'https://duckduckgo.com/' };
-  function searchURL(query, engine = 'google') {
-    const url = new URL(engines[engine] || engines.google);
-    url.searchParams.set('q', query);
+  const engines = Object.freeze({
+    google: { label: 'Google', url: 'https://www.google.com/search', parameter: 'q' },
+    bing: { label: 'Bing', url: 'https://www.bing.com/search', parameter: 'q' },
+    duckduckgo: { label: 'DuckDuckGo', url: 'https://duckduckgo.com/', parameter: 'q' },
+    brave: { label: 'Brave Search', url: 'https://search.brave.com/search', parameter: 'q' },
+    startpage: { label: 'Startpage', url: 'https://www.startpage.com/sp/search', parameter: 'query' },
+    qwant: { label: 'Qwant', url: 'https://www.qwant.com/', parameter: 'q' },
+    ecosia: { label: 'Ecosia', url: 'https://www.ecosia.org/search', parameter: 'q' },
+    yahoo: { label: 'Yahoo', url: 'https://search.yahoo.com/search', parameter: 'p' },
+    yandex: { label: 'Yandex', url: 'https://yandex.com/search/', parameter: 'text' },
+    mojeek: { label: 'Mojeek', url: 'https://www.mojeek.com/search', parameter: 'q' },
+    kagi: { label: 'Kagi', url: 'https://kagi.com/search', parameter: 'q' },
+    swisscows: { label: 'Swisscows', url: 'https://swisscows.com/web', parameter: 'query' }
+  });
+  Object.values(engines).forEach(Object.freeze);
+
+  function searchURL(query, engineId = 'google') {
+    const engine = typeof engineId === 'string' && Object.hasOwn(engines, engineId) ? engines[engineId] : engines.google;
+    const url = new URL(engine.url);
+    url.searchParams.set(engine.parameter, query);
     return url.href;
   }
   function validateRecords(records) {
@@ -73,7 +89,7 @@
       return { name: r.name.trim(), query: r.query.trim() };
     });
   }
-  const api = { phrase, buildQuery, domains, scoped, analyze, searchURL, validateRecords };
+  const api = { phrase, buildQuery, domains, scoped, analyze, engines, searchURL, validateRecords };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DorkCore = api;
 })(globalThis);

@@ -16,12 +16,16 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Tarayıcıda [http://localhost:8765](http://localhost:8765) adresini açın. Python yalnızca yerel dosyaları sunar. `index.html` doğrudan da açılabilir; ancak pano ve yerel depolama davranışı tarayıcıya göre değişebileceği için localhost önerilir.
 
+## DorkScope
+
+Üstteki araç menüsünden [DorkScope](../DorkScope/index.html) sayfasını açın. DorkScope, hedef ve kategori seçerek şablonlardan veya operatörleri doldurarak özel sorgular üretir. Sonucu kopyalayabilir ya da **DorkCraft’ta düzenle** ile doğrudan DorkCraft’ın Manuel sekmesine aktarabilirsiniz. Aktarılan sorgu olduğu gibi kullanılır ve ayrı kapsam alanı temizlenir. DorkCraft’a aynı menüden geri dönebilirsiniz.
+
 ## Özellikler
 
 - **Builder:** Operatör ekleme/silme, etkinleştirme, hariç tutma, tam eşleşme, OR grupları, kelime dışlama ve tarih aralığı. Çok kelimeli değerler otomatik tırnaklanır; birebir aynı parçalar tekilleştirilir.
 - **Custom:** Manuel sorgu düzenleme, anlık çıktı ve Builder sorgusunu aktarabilme. Her iki düzenleyici kendi içeriğini korur.
 - **Kapsam:** Virgül veya boşlukla ayrılmış alan adları. Girilen HTTP/HTTPS adreslerinden alan adı alınır; birden fazla alan OR grubuna dönüştürülür.
-- **Arama motorları:** Google, Bing ve DuckDuckGo için yeni sekmede arama veya arama bağlantısını kopyalama.
+- **Arama motorları:** Google, Bing, DuckDuckGo, Brave Search, Startpage, Qwant, Ecosia, Yahoo, Yandex, Mojeek, Kagi ve Swisscows. Seçilen motorda yeni sekme açabilir veya arama bağlantısını kopyalayabilirsiniz.
 - **Sorgu denetimi:** Dengesiz tırnak/parantez, boş operatör, hatalı OR kullanımı, geçersiz/ters tarih aralığı, eski operatörler ve uzun sorgular için açıklama.
 - **Şablonlar:** Ad, sorgu ve kategori üzerinden arama; kategori filtresi; kopyalama, düzenleme, arama ve kaydetme.
 - **Kayıtlar:** Adlandırılmış yerel koleksiyon, sorguya göre tekrar önleme, arama, tekrar açma ve silme. En fazla 500 kayıt.
@@ -29,7 +33,7 @@ Tarayıcıda [http://localhost:8765](http://localhost:8765) adresini açın. Pyt
 - **JSON aktarımı:** Koleksiyonu dışa aktarma ve mevcut kayıtlarla birleştirerek içe aktarma. Dosya bütünü doğrulanmadan koleksiyon değiştirilmez.
 - **Kullanım:** Mobil düzen, klavye odağı, ekran okuyucu etiketleri, azaltılmış hareket tercihi ve pano erişimi olmadığında yedek kopyalama yöntemi.
 
-Arayüz dilini üstteki menüden Türkçe veya İngilizce seçebilirsiniz. Tercih tarayıcıda saklanır. Sorgularınız ve kayıt adlarınız yazdığınız dilde kalır.
+Arayüz dilini iki araçta da Türkçe veya İngilizce seçebilirsiniz. DorkCraft ve DorkScope tarayıcıda aynı dil tercihini kullanır. Sorgularınız ve kayıt adlarınız yazdığınız dilde kalır.
 
 ## Kullanım örneği
 
@@ -78,7 +82,9 @@ Uygulama sonuç kazımaz, hedeflere istek göndermez, bağlantıları taramaz ve
 
 Taslaklar, kapsam, motor seçimi, koleksiyon ve açık olduğunda geçmiş, `dorkcraft.workspace.v1` anahtarıyla tarayıcının `localStorage` alanında saklanır. Sunucuya veya hesaba eşitlenmez. Tarayıcı verilerini silmek bunları kaldırır; kalıcı yedek için JSON dışa aktarın. Yerel depolama engellenirse uygulama bellekte çalışmayı sürdürür ve uyarı gösterir. Kayıtlar şifrelenmez; hassas değerleri sorgulara yazmayın.
 
-Yazı tipleri Google Fonts üzerinden yüklenir; bağlantı yoksa sistem yazı tipi kullanılır. Bunun ve kullanıcı tarafından başlatılan aramaların dışında uygulamanın harici servis bağımlılığı yoktur.
+İki aracın ortak dil tercihi `dorkcraft.language.v1` anahtarında saklanır.
+
+İki araç da JetBrains Mono, Orbitron ve Bricolage Grotesque yazı tiplerini gerektiğinde ortak `fonts/` klasöründen yükler. Font dosyaları ve lisansları proje içinde bulunur. DorkScope sorguları tarayıcı içinde üretir. DorkCraft’ta **Ara** düğmesine bastığınızda sorgu seçtiğiniz arama motoruna gönderilir.
 
 Operatör desteği arama motoruna göre değişebilir; referans Google odaklıdır. Denetleyici bir sorgu ayrıştırıcısı veya arama motoru doğrulayıcısı değildir. Uyarılar düzenlemeye yardımcı olur, sözdizimi uyarıları aramayı engellemez. Geçersiz kapsam ise arama/kopyalama/kaydetmeyi engeller. Tarihler için `YYYY-AA-GG` kullanın. Arama sonuçları, indeks kapsamı ve sonuçların güncelliği garanti edilmez. Temel operatörler için [Google'ın arama daraltma rehberine](https://support.google.com/websearch/answer/2466433?hl=tr) bakın.
 
@@ -88,9 +94,13 @@ Operatör desteği arama motoruna göre değişebilir; referans Google odaklıd�
 index.html             Arayüz ve erişilebilir form yapısı
 style.css              Tema ve duyarlı düzen
 catalog.js             Operatör referansı ve şablonlar
-i18n.js                İngilizce arayüz çevirileri
-core.js                Sorgu oluşturma, kapsam, denetim, aktarım doğrulaması
+i18n.js                DorkCraft arayüz çevirileri
+language.js            İki aracın ortak dil tercihi
+core.js                Sorgu oluşturma, kapsam, arama motorları, denetim ve aktarım doğrulaması
 app.js                 Arayüz olayları ve yerel kayıt yönetimi
+DorkScope/             Ayrı sorgu oluşturucu, şablonlar ve operatör rehberi
+tools.css              Ortak araç menüsü stilleri
+fonts/                 Yerel font dosyaları, yükleme stilleri ve lisanslar
 tests/core.test.js     Bağımlılıksız mantık testleri
 tests/browser.cjs      Gerçek tarayıcı senaryoları
 ```
@@ -120,4 +130,4 @@ node tests/browser.cjs
 
 Farklı sunucu için `APP_URL`, mevcut Playwright kurulumu için `PLAYWRIGHT_MODULE`, Chromium yolu için `CHROMIUM_PATH`, ekran görüntüleri için mevcut bir klasör belirten `SCREENSHOT_DIR` ortam değişkenleri kullanılabilir.
 
-Testler sorgu oluşturmayı, kapsamı, tarih/sözdizimi denetimini, yenileme sonrası kalıcılığı, manuel sekme eylemlerini, kayıt/geçmiş akışını, atomik JSON aktarımını, HTML içeriklerinin metin olarak gösterilmesini, mobil taşmayı ve depolamasız çalışmayı kapsar. Tarayıcı testinde arama sekmesinin açılması taklit edilir; gerçek arama motorlarına sorgu gönderilmez.
+Testler sorgu oluşturmayı, kapsamı, kalıcılığı, kayıt ve geçmiş akışını, iki araç arasında geçiş ve sorgu aktarımını, yerel font yüklemesini ve mobil yerleşimi kapsar. Tarayıcı testinde arama sekmesinin açılması taklit edilir; gerçek arama motorlarına sorgu gönderilmez.

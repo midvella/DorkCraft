@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" data-i18n-attr="content" content="DorkScope ile şablondan veya arama operatörlerinden yerel olarak sorgu oluştur.">
+  <title data-i18n>DorkScope — Arama sorgusu oluşturucu</title>
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="../tools.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../core.js" defer></script>
+  <script src="../language.js" defer></script>
+  <script src="catalog.js" defer></script>
+  <script src="i18n.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="scope-wrap">
+    <nav class="tool-nav" data-i18n-attr="aria-label" aria-label="Araçlar">
+      <a href="../index.html">DorkCraft</a>
+      <a href="index.html" aria-current="page">DorkScope</a>
+    </nav>
+
+    <main>
+      <header class="scope-header">
+        <h1>Dork<span>Scope</span></h1>
+        <p data-i18n>Bir hedef ve kategori seçerek hazır arama sorguları oluştur veya operatörlerle kendi sorgunu yaz.</p>
+        <div class="scope-language">
+          <label for="language" data-i18n>Arayüz dili</label>
+          <select id="language">
+            <option value="tr" lang="tr">Türkçe</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </div>
+      </header>
+
+      <section class="scope-panel" data-i18n-attr="aria-label" aria-label="Sorgu oluşturucu">
+        <div class="scope-modes" role="group" data-i18n-attr="aria-label" aria-label="Sorgu oluşturma biçimi">
+          <button type="button" aria-controls="templatesPanel" aria-pressed="true" data-i18n>Şablonlar</button>
+          <button type="button" aria-controls="customPanel" aria-pressed="false" data-i18n>Özel dork</button>
+        </div>
+
+        <div id="templatesPanel">
+          <div class="scope-fields">
+            <div>
+              <label for="category" data-i18n>Kategori</label>
+              <select id="category"></select>
+            </div>
+            <label for="target"><span id="targetLabel">Hedef (alan adı)</span>
+              <input id="target" maxlength="100" value="example.com" placeholder="example.com" spellcheck="false" aria-describedby="templateNotice">
+            </label>
+          </div>
+          <p class="scope-notice" id="templateNotice" aria-live="polite" hidden></p>
+          <ul id="templateResults" class="scope-results" data-i18n-attr="aria-label" aria-label="Şablon sorguları"></ul>
+        </div>
+
+        <div id="customPanel" hidden>
+          <div class="scope-fields">
+            <label for="keyword"><span data-i18n>Anahtar kelime</span>
+              <input id="keyword" maxlength="100">
+            </label>
+            <label for="site">site:
+              <input id="site" maxlength="100" placeholder="example.com" spellcheck="false" aria-describedby="customNotice">
+            </label>
+            <label for="intitle">intitle:
+              <input id="intitle" maxlength="100">
+            </label>
+            <label for="inurl">inurl:
+              <input id="inurl" maxlength="100">
+            </label>
+            <label for="intext">intext:
+              <input id="intext" maxlength="100">
+            </label>
+            <div>
+              <label for="filetype">filetype:</label>
+              <select id="filetype">
+                <option value="" data-i18n>Tümü</option>
+              </select>
+            </div>
+            <label for="exact"><span data-i18n>Tam ifade</span>
+              <input id="exact" maxlength="100">
+            </label>
+            <label for="exclude"><span data-i18n>Hariç tutulacaklar</span>
+              <input id="exclude" maxlength="100">
+            </label>
+          </div>
+          <p class="scope-notice" id="customNotice" aria-live="polite">En az bir alan doldur.</p>
+          <ul id="customResults" class="scope-results" data-i18n-attr="aria-label" aria-label="Özel sorgu"></ul>
+        </div>
+
+        <p id="copyStatus" class="scope-status" role="status"></p>
+      </section>
+
+      <section class="scope-reference" aria-labelledby="referenceHeading">
+        <h2 id="referenceHeading" data-i18n>Operatörler</h2>
+        <dl>
+          <div><dt><code>site:</code></dt><dd data-i18n>Sonuçları bir alan adıyla sınırlar.</dd></div>
+          <div><dt><code>filetype: / ext:</code></dt><dd data-i18n>Dosya türüne göre filtreler.</dd></div>
+          <div><dt><code>inurl: / allinurl:</code></dt><dd data-i18n>URL’de bir veya birden çok terim arar.</dd></div>
+          <div><dt><code>intitle: / allintitle:</code></dt><dd data-i18n>Başlıkta bir veya birden çok terim arar.</dd></div>
+          <div><dt><code>intext: / allintext:</code></dt><dd data-i18n>Sayfa metninde bir veya birden çok terim arar.</dd></div>
+          <div><dt><code>"…"</code></dt><dd data-i18n>Tam ifadeyi arar.</dd></div>
+          <div><dt><code>-</code></dt><dd data-i18n>Terimi sonuçlardan çıkarır.</dd></div>
+          <div><dt><code>OR / |</code></dt><dd data-i18n>Terimlerden en az birini arar.</dd></div>
+          <div><dt><code>*</code></dt><dd data-i18n>Joker karakter.</dd></div>
+          <div><dt><code>before: / after:</code></dt><dd data-i18n>Sonuçları tarihe göre filtreler.</dd></div>
+        </dl>
+      </section>
+
+      <footer class="scope-footer" data-i18n>Sorgu oluşturma tarayıcıda gerçekleşir. Sorguları DorkCraft’a aktarabilir veya panoya kopyalayabilirsin.</footer>
+    </main>
+  </div>
+
+  <template id="queryRow">
+    <li class="scope-result">
+      <div>
+        <p class="scope-result-label"></p>
+        <code></code>
+      </div>
+      <div class="scope-actions">
+        <button type="button">Kopyala</button>
+        <a>DorkCraft’ta düzenle</a>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

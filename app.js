@@ -4,7 +4,7 @@ const C = DorkCore;
 const STORAGE_KEY = 'dorkcraft.workspace.v1';
 const fieldIds = ['keywords', 'exact', 'exclude', 'orterms', 'after', 'before'];
 const tabs = ['builder', 'custom', 'templates', 'library', 'reference'];
-const state = { rows: [{ op: 'site:', value: '', enabled: true, exclude: false }], fields: {}, custom: '', scope: '', engine: 'google', tab: 'builder', saved: [], history: [], remember: true, language: 'tr' };
+const state = { rows: [{ op: 'site:', value: '', enabled: true, exclude: false }], fields: {}, custom: '', scope: '', engine: 'google', tab: 'builder', saved: [], history: [], remember: true, language: DorkLanguage.read() };
 const staticText = [...document.querySelectorAll('[data-i18n]')].map(el => [el, el.textContent]);
 const staticAttributes = [...document.querySelectorAll('[data-i18n-attr]')].map(el => {
   const name = el.dataset.i18nAttr;
@@ -55,7 +55,13 @@ function applyLanguage() {
     $('refGrid').append(card);
   }
   renderRows();
-  switchTab(state.tab);
+  renderTab();
+}
+function setLanguage(language) {
+  if (state.language === language) return;
+  state.language = language;
+  $('status').hidden = true;
+  applyLanguage();
 }
 function notify(message, values) {
   $('status').textContent = t(message, values);
@@ -73,11 +79,10 @@ function restore() {
     if (!raw) return;
     const s = JSON.parse(raw);
     if (!s || typeof s !== 'object') throw Error();
-    if (['tr', 'en'].includes(s.language)) state.language = s.language;
     if (Array.isArray(s.rows) && s.rows.length && s.rows.length <= 100 && s.rows.every(r => r && OPERATORS.some(o => o.op === r.op) && typeof r.value === 'string' && r.value.length <= 10000)) state.rows = s.rows;
     for (const key of fieldIds) if (typeof s.fields?.[key] === 'string') state.fields[key] = s.fields[key].slice(0, 10000);
     for (const key of ['custom', 'scope']) if (typeof s[key] === 'string') state[key] = s[key].slice(0, 10000);
-    if (['google', 'bing', 'duckduckgo'].includes(s.engine)) state.engine = s.engine;
+    if (typeof s.engine === 'string' && Object.hasOwn(C.engines, s.engine)) state.engine = s.engine;
     if (tabs.includes(s.tab)) state.tab = s.tab;
     state.saved = C.validateRecords(s.saved || []);
     const history = s.history || [];
@@ -91,7 +96,7 @@ function restore() {
 }
 function rawQuery() { return state.tab === 'custom' ? state.custom.trim() : C.buildQuery(state.rows, state.fields); }
 function finalQuery(raw = rawQuery()) { return C.scoped(raw, state.scope); }
-function update() {
+function renderOutput() {
   let query = '', issues = [], scopeError = false;
   try { query = finalQuery(); issues = C.analyze(query); C.domains(state.scope); }
   catch (e) { issues = [e.message]; scopeError = true; }
@@ -101,8 +106,11 @@ function update() {
   $('queryStats').textContent = t('{count} KARAKTER', { count: query.length });
   $('diagnostics').replaceChildren(...issues.map(message => element('li', '', t(message))));
   for (const id of ['searchBtn', 'copyBtn', 'copyLinkBtn', 'saveBtn', 'editBtn']) $(id).disabled = !query || scopeError;
-  $('searchBtn').textContent = t("{engine}'DA ARA", { engine: $('engine').selectedOptions[0].textContent.toUpperCase() });
+  $('searchBtn').textContent = t('{engine} İLE ARA', { engine: C.engines[state.engine].label.toUpperCase() });
   $('editBtn').hidden = state.tab === 'custom';
+}
+function update() {
+  renderOutput();
   persist();
 }
 function element(tag, className, text) {
@@ -113,8 +121,8 @@ function element(tag, className, text) {
 function button(text, action, className = 'dork-btn') {
   const el = element('button', className, t(text)); el.type = 'button'; el.addEventListener('click', action); return el;
 }
-function switchTab(tab) {
-  state.tab = tab;
+function renderTab() {
+  const { tab } = state;
   document.querySelectorAll('.tab').forEach(el => {
     el.classList.toggle('active', el.dataset.tab === tab);
     if (el.dataset.tab === tab) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
@@ -123,7 +131,12 @@ function switchTab(tab) {
   $('outputPanel').hidden = !['builder', 'custom'].includes(tab);
   if (tab === 'templates') renderTemplates();
   if (tab === 'library') renderLibrary();
-  update();
+  renderOutput();
+}
+function switchTab(tab) {
+  state.tab = tab;
+  renderTab();
+  persist();
 }
 function renderRows() {
   $('opRows').replaceChildren();
@@ -177,6 +190,19 @@ function loadQuery(query, resolved = false) {
   state.custom = query; $('customInput').value = query;
   if (resolved) { state.scope = ''; $('scope').value = ''; }
   switchTab('custom'); $('customInput').focus();
+}
+function receiveScopeQuery() {
+  const prefix = '#dorkscope=';
+  if (!location.hash.startsWith(prefix)) return;
+
+  let query;
+  try { query = decodeURIComponent(location.hash.slice(prefix.length)).trim(); }
+  catch { return; }
+  if (!query || query.length > 10000) return;
+
+  loadQuery(query, true);
+  // Consume the handoff so reloading restores the draft instead of importing it again.
+  history.replaceState(history.state, '', location.pathname + location.search);
 }
 function guarded(action) { try { action(); } catch (e) { notify(e.message); } }
 function renderTemplates() {
@@ -237,6 +263,7 @@ async function importRecords(file) {
   finally { $('importFile').value = ''; }
 }
 restore();
+for (const [id, engine] of Object.entries(C.engines)) $('engine').add(new Option(engine.label, id));
 for (const id of fieldIds) { $(id).value = state.fields[id] || ''; $(id).addEventListener('input', () => { state.fields[id] = $(id).value; update(); }); }
 for (const [id, key] of [['scope', 'scope'], ['customInput', 'custom'], ['engine', 'engine']]) { $(id).value = state[key]; $(id).addEventListener('input', () => { state[key] = $(id).value; update(); }); }
 $('rememberHistory').checked = state.remember;
@@ -261,9 +288,12 @@ $('importBtn').addEventListener('click', () => $('importFile').click());
 $('importFile').addEventListener('change', () => importRecords($('importFile').files[0]));
 $('clearHistoryBtn').addEventListener('click', () => { state.history = []; persist(); renderLibrary(); });
 $('language').addEventListener('change', () => {
-  state.language = $('language').value;
-  $('status').hidden = true;
-  applyLanguage();
+  const language = $('language').value;
+  DorkLanguage.write(language);
+  setLanguage(language);
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) setLanguage(DorkLanguage.read(state.language));
 });
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || !['builder', 'custom'].includes(state.tab)) return;
@@ -271,3 +301,4 @@ document.addEventListener('keydown', e => {
   if (e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (!$('saveBtn').disabled) $('saveBtn').click(); }
 });
 applyLanguage();
+receiveScopeQuery();

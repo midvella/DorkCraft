@@ -22,10 +22,38 @@ test('diagnostics catch malformed syntax and date ranges', () => {
   assert.deepEqual(C.analyze('site:example.com intitle:"report (draft)" after:2025-01-01 before:2026-01-01'), []);
   assert.deepEqual(C.analyze('"site: OR )"'), []);
 });
-test('search URLs encode syntax and Unicode and restrict engine origins', () => {
-  const query = 'site:example.com "araştırma & rapor"';
-  for (const engine of ['google', 'bing', 'duckduckgo', 'javascript:alert(1)']) {
-    const url = new URL(C.searchURL(query, engine)); assert.equal(url.searchParams.get('q'), query); assert.equal(url.protocol,'https:');
+test('search URLs preserve syntax and Unicode across the configured HTTPS endpoints', () => {
+  const query = 'site:example.com ("araştırma & rapor" OR "güneş") -taslak #2026';
+  const endpoints = {
+    google: ['https://www.google.com/search', 'q'],
+    bing: ['https://www.bing.com/search', 'q'],
+    duckduckgo: ['https://duckduckgo.com/', 'q'],
+    brave: ['https://search.brave.com/search', 'q'],
+    startpage: ['https://www.startpage.com/sp/search', 'query'],
+    qwant: ['https://www.qwant.com/', 'q'],
+    ecosia: ['https://www.ecosia.org/search', 'q'],
+    yahoo: ['https://search.yahoo.com/search', 'p'],
+    yandex: ['https://yandex.com/search/', 'text'],
+    mojeek: ['https://www.mojeek.com/search', 'q'],
+    kagi: ['https://kagi.com/search', 'q'],
+    swisscows: ['https://swisscows.com/web', 'query']
+  };
+
+  assert.deepEqual(Object.keys(C.engines).sort(), Object.keys(endpoints).sort());
+  assert.ok(Object.isFrozen(C.engines));
+  for (const [id, [endpoint, parameter]] of Object.entries(endpoints)) {
+    const url = new URL(C.searchURL(query, id));
+    assert.equal(url.origin + url.pathname, endpoint, id);
+    assert.deepEqual([...url.searchParams], [[parameter, query]], id);
+    assert.equal(url.hash, '', id);
+    assert.ok(Object.isFrozen(C.engines[id]), id);
+  }
+});
+test('search URLs fall back to Google for omitted or unsupported engine IDs', () => {
+  const query = 'güneş';
+  const google = C.searchURL(query, 'google');
+  for (const id of [undefined, null, '', 'missing', 'javascript:alert(1)', '__proto__', 'constructor', 'toString']) {
+    assert.equal(C.searchURL(query, id), google);
   }
 });
 test('import validation is bounded and does not accept partial malformed files', () => {

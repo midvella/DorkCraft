@@ -1,0 +1,38 @@
+/* JetBrains Mono v2.304, encoded as WOFF2 from the upstream variable TTF.
+   https://github.com/JetBrains/JetBrainsMono/tree/v2.304/fonts/variable */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('jetbrains-mono-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* Orbitron 2.001 webfonts from the upstream variable-font project.
+   https://github.com/googlefonts/orbitron-vf/tree/f16482824e0ce4d008dee59b9b632e9ce9663359/fonts/webfonts */
+@font-face {
+  font-family: 'Orbitron';
+  src: url('orbitron-bold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Orbitron';
+  src: url('orbitron-black.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+/* Bricolage Grotesque 1.001 variable webfont from Atelier Triay.
+   https://github.com/ateliertriay/bricolage/tree/84745e5b96261ae5f8c6c856e262fe78d1d6efdd/fonts/webfonts */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('bricolage-grotesque-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
